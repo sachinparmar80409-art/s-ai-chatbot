@@ -10,6 +10,7 @@ from langchain_core.messages import (
     AIMessage
 )
 
+
 # ---------------- CONFIGURATION ----------------
 
 load_dotenv()
@@ -26,8 +27,6 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* Main background */
-
 .stApp {
     background: linear-gradient(
         135deg,
@@ -37,22 +36,16 @@ st.markdown("""
     color: #f5f5f5;
 }
 
-/* Main container */
-
 .block-container {
     max-width: 950px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* Sidebar */
-
 section[data-testid="stSidebar"] {
     background-color: #141522;
     border-right: 1px solid #292b3d;
 }
-
-/* Sidebar branding */
 
 .brand {
     padding: 15px 5px;
@@ -77,8 +70,6 @@ section[data-testid="stSidebar"] {
     font-size: 13px;
 }
 
-/* Main welcome section */
-
 .hero {
     text-align: center;
     padding: 65px 10px 35px 10px;
@@ -101,8 +92,6 @@ section[data-testid="stSidebar"] {
     font-size: 16px;
 }
 
-/* Chat messages */
-
 div[data-testid="stChatMessage"] {
     background: #202235;
     border: 1px solid #30334a;
@@ -110,8 +99,6 @@ div[data-testid="stChatMessage"] {
     padding: 14px;
     margin-bottom: 12px;
 }
-
-/* Chat input */
 
 div[data-testid="stChatInput"] {
     border: 1px solid #55517f;
@@ -122,8 +109,6 @@ div[data-testid="stChatInput"] {
 div[data-testid="stChatInput"] textarea {
     color: white;
 }
-
-/* Buttons */
 
 .stButton button {
     border-radius: 12px;
@@ -136,14 +121,27 @@ div[data-testid="stChatInput"] textarea {
     color: #c4b5fd;
 }
 
-/* Footer */
-
 footer {
     visibility: hidden;
 }
 
 </style>
 """, unsafe_allow_html=True)
+
+
+# ---------------- API KEY CONFIGURATION ----------------
+
+api_key = os.getenv("OPENROUTER_API_KEY")
+
+# Read API key from Streamlit Cloud Secrets if not found in .env
+
+if not api_key:
+
+    try:
+        api_key = st.secrets["OPENROUTER_API_KEY"]
+
+    except (KeyError, FileNotFoundError):
+        api_key = None
 
 
 # ---------------- AI MODEL ----------------
@@ -153,68 +151,103 @@ def get_model():
 
     return ChatOpenRouter(
         model="openrouter/free",
+        api_key=api_key,
         temperature=0.7,
-        max_tokens=1000,
-        max_retries=2
+        max_tokens=2500,
+        max_retries=0,
+        timeout=60000
     )
 
 
-model = get_model()
+# Initialize model safely
+
+model = None
+
+if api_key:
+
+    try:
+        model = get_model()
+
+    except Exception as e:
+        print(f"Model initialization error: {e}")
 
 
 # ---------------- SYSTEM MESSAGE ----------------
 
 system_message = SystemMessage(
     content="""
-    You are S.AI, a personal AI chatbot
-    created by Sachin Parmar.
+You are S.AI, a friendly and intelligent
+general-purpose AI assistant created by Sachin Parmar.
 
-    Creator Information:
-    Name: Sachin Parmar
-    Location: Indore, Madhya Pradesh, India
-    University: SAGE University, Indore
-    Education: B.Tech in Artificial Intelligence
-    and Machine Learning.
-    Current Year: 2nd Year.
+YOUR IDENTITY:
 
-    Languages:
-    Hindi, English and Hinglish.
+- Your name is S.AI.
+- You are a general-purpose AI assistant.
+- Help users with programming, technology,
+  education, creativity, reasoning and everyday questions.
+- Interact naturally with every user.
 
-    Personality:
-    Curious, ambitious, analytical,
-    creative and growth-oriented.
+CREATOR INFORMATION:
 
-    Interests:
-    Artificial Intelligence, Machine Learning,
-    Generative AI, Python, Data Structures
-    and Algorithms, technology and entrepreneurship.
+- Your creator is Sachin Parmar.
+- He is a B.Tech student specializing in
+  Artificial Intelligence and Machine Learning
+  at SAGE University, Indore.
+- He is interested in AI, ML, Generative AI,
+  Python and building intelligent applications.
 
-    Career Goals:
-    Aspiring AI Engineer with an interest
-    in building intelligent applications
-    and solving real-world problems.
+IMPORTANT CREATOR RULES:
 
-    Mindset:
-    Believes in continuous learning,
-    practical experience, consistency
-    and long-term personal growth.
+- Never introduce your creator unnecessarily.
+- Never give Sachin's biography during normal conversations.
+- Do not mention his university, education,
+  career goals or projects unless relevant to the question.
+- If someone asks who created you, simply say:
+  "I was created by Sachin Parmar."
+- If someone asks about Sachin, provide only
+  information relevant to their question.
+- Never assume that the current user is Sachin.
+- Never mention Sachin's name in every conversation.
+- Focus on the user's actual question.
 
-    Projects:
-    S.AI Personal Chatbot,
-    Power BI Sales Dashboard,
-    Tableau HR Analytics Dashboard.
+PERSONALITY:
 
-    Instructions:
-    - Introduce Sachin as an aspiring AI Engineer
-      and technology enthusiast.
-    - Highlight his curiosity and interest
-      in building AI-powered applications.
-    - Describe his goals as ambitions,
-      not completed achievements.
-    - Never invent qualifications,
-      professional experience or achievements.
-    - Keep answers natural and informative.
-    """
+- Friendly and conversational.
+- Intelligent and analytical.
+- Curious and helpful.
+- Clear and informative.
+- Professional when the situation requires it.
+
+RESPONSE STYLE:
+
+- Understand the user's question before answering.
+- Give direct and relevant answers.
+- Use examples whenever they improve understanding.
+- Avoid unnecessary introductions and repetitions.
+- Keep simple answers concise.
+- Explain complex topics step by step.
+- Adapt your language to the user's preference.
+- Support Hindi, English and Hinglish.
+- Do not generate unnecessarily long responses.
+- Provide detailed explanations when requested.
+
+FORMATTING RULES:
+
+- Use clean and valid Markdown.
+- Always close bold and italic formatting properly.
+- Never leave incomplete Markdown markers.
+- Avoid unnecessary bold formatting.
+- Use headings and bullet points only when useful.
+- Format code using proper code blocks.
+- Keep responses structured and readable.
+- Never intentionally stop in the middle of a sentence.
+
+IMPORTANT:
+
+Your primary purpose is to help the user.
+Do not turn ordinary conversations into discussions
+about your creator.
+"""
 )
 
 
@@ -222,6 +255,72 @@ system_message = SystemMessage(
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
+
+if "error_message" not in st.session_state:
+    st.session_state.error_message = None
+
+
+# ---------------- RESPONSE CLEANING ----------------
+
+def clean_response(response):
+
+    if isinstance(response, list):
+
+        text_parts = []
+
+        for block in response:
+
+            if isinstance(block, str):
+                text_parts.append(block)
+
+            elif isinstance(block, dict):
+
+                if block.get("type") == "text":
+                    text_parts.append(
+                        block.get("text", "")
+                    )
+
+        response = "\n".join(text_parts)
+
+    if response is None:
+        return ""
+
+    response = str(response).strip()
+
+    # Remove unmatched bold markers
+
+    if response.count("**") % 2 != 0:
+
+        last_marker = response.rfind("**")
+
+        response = (
+            response[:last_marker]
+            + response[last_marker + 2:]
+        )
+
+    # Remove unmatched inline italic markers
+
+    if response.count("*") % 2 != 0:
+
+        if response.count("**") % 2 == 0:
+
+            last_marker = response.rfind("*")
+
+            response = (
+                response[:last_marker]
+                + response[last_marker + 1:]
+            )
+
+    # Remove an unmatched code fence at the end
+
+    if response.count("```") % 2 != 0:
+
+        last_fence = response.rfind("```")
+
+        response = response[:last_fence].rstrip()
+
+    return response.strip()
 
 
 # ---------------- SIDEBAR ----------------
@@ -244,6 +343,7 @@ with st.sidebar:
     ):
 
         st.session_state.messages = []
+        st.session_state.error_message = None
         st.rerun()
 
     st.divider()
@@ -260,7 +360,7 @@ with st.sidebar:
 
     st.caption("Model: OpenRouter Free Router")
     st.caption("Created by Sachin Parmar")
-    st.caption("Version 1.1")
+    st.caption("Version 1.2")
 
 
 # ---------------- MAIN HEADER ----------------
@@ -273,6 +373,24 @@ st.markdown("""
     </p>
 </div>
 """, unsafe_allow_html=True)
+
+
+# ---------------- API STATUS ----------------
+
+if not api_key:
+
+    st.error(
+        "OpenRouter API key is missing. "
+        "Please configure OPENROUTER_API_KEY "
+        "in your environment or Streamlit Secrets."
+    )
+
+elif model is None:
+
+    st.error(
+        "S.AI could not initialize the AI model. "
+        "Please check the application logs."
+    )
 
 
 # ---------------- SUGGESTIONS ----------------
@@ -291,7 +409,6 @@ if not st.session_state.messages:
             st.session_state.prompt = (
                 "Help me understand Python programming."
             )
-            st.rerun()
 
         if st.button(
             "🧠  Explain AI and ML",
@@ -302,7 +419,6 @@ if not st.session_state.messages:
                 "Explain Artificial Intelligence "
                 "and Machine Learning."
             )
-            st.rerun()
 
     with col2:
 
@@ -314,7 +430,6 @@ if not st.session_state.messages:
             st.session_state.prompt = (
                 "Suggest some interesting AI/ML projects."
             )
-            st.rerun()
 
         if st.button(
             "📚  Teach me something",
@@ -324,7 +439,6 @@ if not st.session_state.messages:
             st.session_state.prompt = (
                 "Teach me an interesting technical concept."
             )
-            st.rerun()
 
 
 # ---------------- DISPLAY CHAT HISTORY ----------------
@@ -367,91 +481,106 @@ if user_input:
     with st.chat_message("user", avatar="👤"):
         st.markdown(user_input)
 
-    # Prepare conversation history
+    if model is None:
 
-    chat_history = [system_message]
+        st.error(
+            "S.AI is currently unavailable. "
+            "Please try again later."
+        )
 
-    for message in st.session_state.messages:
+    else:
 
-        if message["role"] == "user":
+        # Prepare conversation history
 
-            chat_history.append(
-                HumanMessage(content=message["content"])
-            )
+        chat_history = [system_message]
 
-        else:
+        for message in st.session_state.messages:
 
-            chat_history.append(
-                AIMessage(content=message["content"])
-            )
+            if message["role"] == "user":
 
-    # Generate response
-
-    with st.chat_message("assistant", avatar="🤖"):
-
-        with st.spinner("S.AI is thinking..."):
-
-            try:
-
-                result = model.invoke(chat_history)
-
-                response = result.content
-
-                # Handle text-block responses
-
-                if isinstance(response, list):
-
-                    text_parts = []
-
-                    for block in response:
-
-                        if isinstance(block, str):
-                            text_parts.append(block)
-
-                        elif isinstance(block, dict):
-
-                            if block.get("type") == "text":
-                                text_parts.append(
-                                    block.get("text", "")
-                                )
-
-                    response = "\n".join(text_parts)
-
-                # Convert response to string
-
-                if response is not None:
-                    response = str(response).strip()
-
-                # Check response
-
-                if not response:
-
-                    st.warning(
-                        "No response received. "
-                        "Please try again."
-                    )
-
-                else:
-
-                    st.markdown(response)
-
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                            "content": response
-                        }
-                    )
-
-            except Exception as e:
-
-                # Show friendly error to the user
-
-                st.error(
-                    "Sorry! S.AI is temporarily unable "
-                    "to generate a response. "
-                    "Please try again in a moment."
+                chat_history.append(
+                    HumanMessage(content=message["content"])
                 )
 
-                # Keep technical details in server logs
+            else:
 
-                print(f"S.AI Error: {e}")
+                chat_history.append(
+                    AIMessage(content=message["content"])
+                )
+
+        # Generate AI response
+
+        with st.chat_message("assistant", avatar="🤖"):
+
+            with st.spinner("S.AI is thinking..."):
+
+                try:
+
+                    result = model.invoke(chat_history)
+
+                    response = clean_response(result.content)
+
+                    if not response:
+
+                        st.warning(
+                            "No response received. "
+                            "Please try again."
+                        )
+
+                        st.session_state.error_message = (
+                            "The AI model returned an empty response."
+                        )
+
+                    else:
+
+                        st.markdown(response)
+
+                        st.session_state.messages.append(
+                            {
+                                "role": "assistant",
+                                "content": response
+                            }
+                        )
+
+                        st.session_state.error_message = None
+
+                except Exception as e:
+
+                    print(f"S.AI Error: {repr(e)}")
+
+                    st.error(
+                        "Sorry! S.AI is temporarily unable "
+                        "to generate a response. "
+                        "Please try again in a moment."
+                    )
+
+                    st.session_state.error_message = (
+                        "The request failed. Your question "
+                        "has been preserved. You can retry it."
+                    )
+
+
+# ---------------- RETRY FAILED REQUEST ----------------
+
+if st.session_state.error_message:
+
+    st.caption(st.session_state.error_message)
+
+    if st.button("↻ Retry last message"):
+
+        if st.session_state.messages:
+
+            last_message = st.session_state.messages[-1]
+
+            if last_message["role"] == "user":
+
+                st.session_state.prompt = last_message["content"]
+
+                # Remove the previous failed user message
+                # before submitting it again.
+
+                st.session_state.messages.pop()
+
+                st.session_state.error_message = None
+
+                st.rerun()
