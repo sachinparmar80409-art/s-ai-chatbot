@@ -1,4 +1,5 @@
 
+import os
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -151,7 +152,7 @@ footer {
 def get_model():
 
     return ChatOpenRouter(
-        model="meta/muse-ember-1.1:free",
+        model="openrouter/free",
         temperature=0.7,
         max_tokens=1000,
         max_retries=2
@@ -168,7 +169,7 @@ system_message = SystemMessage(
     You are S.AI, a personal AI chatbot
     created by Sachin Parmar.
 
-        Creator Information:
+    Creator Information:
     Name: Sachin Parmar
     Location: Indore, Madhya Pradesh, India
     University: SAGE University, Indore
@@ -212,7 +213,8 @@ system_message = SystemMessage(
       not completed achievements.
     - Never invent qualifications,
       professional experience or achievements.
-    - Keep answers natural and informative."""
+    - Keep answers natural and informative.
+    """
 )
 
 
@@ -256,9 +258,9 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Model: Muse Ember 1.1")
+    st.caption("Model: OpenRouter Free Router")
     st.caption("Created by Sachin Parmar")
-    st.caption("Version 1.0")
+    st.caption("Version 1.1")
 
 
 # ---------------- MAIN HEADER ----------------
@@ -399,20 +401,35 @@ if user_input:
 
                 if isinstance(response, list):
 
-                    response = "\n".join(
-                        block["text"]
-                        for block in response
-                        if isinstance(block, dict)
-                        and block.get("type") == "text"
-                    )
+                    text_parts = []
+
+                    for block in response:
+
+                        if isinstance(block, str):
+                            text_parts.append(block)
+
+                        elif isinstance(block, dict):
+
+                            if block.get("type") == "text":
+                                text_parts.append(
+                                    block.get("text", "")
+                                )
+
+                    response = "\n".join(text_parts)
+
+                # Convert response to string
+
+                if response is not None:
+                    response = str(response).strip()
 
                 # Check response
 
-                if not response or not str(response).strip():
+                if not response:
 
-                    st.warning("No response received. Please try again.")
-
-                    st.session_state.messages.pop()
+                    st.warning(
+                        "No response received. "
+                        "Please try again."
+                    )
 
                 else:
 
@@ -427,7 +444,14 @@ if user_input:
 
             except Exception as e:
 
-                st.error(f"Request failed: {e}")
+                # Show friendly error to the user
 
-                st.session_state.messages.pop()
+                st.error(
+                    "Sorry! S.AI is temporarily unable "
+                    "to generate a response. "
+                    "Please try again in a moment."
+                )
 
+                # Keep technical details in server logs
+
+                print(f"S.AI Error: {e}")
