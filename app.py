@@ -18,14 +18,17 @@ load_dotenv()
 st.set_page_config(
     page_title="S.AI",
     page_icon="🤖",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 
-# ---------------- CUSTOM CSS ----------------
+# ---------------- RESPONSIVE CUSTOM CSS ----------------
 
 st.markdown("""
 <style>
+
+/* Main application */
 
 .stApp {
     background: linear-gradient(
@@ -33,17 +36,33 @@ st.markdown("""
         #10111b,
         #171827
     );
-    color: #f5f5f5;
+    color: #f3f4f6;
 }
+
+/* Main container */
 
 .block-container {
     max-width: 950px;
     padding-top: 2rem;
-    padding-bottom: 3rem;
+    padding-bottom: 7rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
 }
 
+/* Global text visibility */
+
+.stApp,
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp span {
+    color: #e5e7eb;
+}
+
+/* Sidebar */
+
 section[data-testid="stSidebar"] {
-    background-color: #141522;
+    background: #141522;
     border-right: 1px solid #292b3d;
 }
 
@@ -62,13 +81,14 @@ section[data-testid="stSidebar"] {
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 3px;
 }
 
 .brand p {
-    color: #999eb5;
+    color: #a1a1aa !important;
     font-size: 13px;
 }
+
+/* Welcome section */
 
 .hero {
     text-align: center;
@@ -76,8 +96,8 @@ section[data-testid="stSidebar"] {
 }
 
 .hero h1 {
-    font-size: 42px;
-    font-weight: 750;
+    font-size: clamp(28px, 5vw, 43px);
+    font-weight: 800;
     background: linear-gradient(
         90deg,
         #a5b4fc,
@@ -88,41 +108,242 @@ section[data-testid="stSidebar"] {
 }
 
 .hero p {
-    color: #999eb5;
+    color: #a1a1b5 !important;
     font-size: 16px;
 }
 
+/* Chat messages */
+
 div[data-testid="stChatMessage"] {
     background: #202235;
-    border: 1px solid #30334a;
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 12px;
+    border: 1px solid #34374e;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 15px;
 }
 
+/* Force readable text inside chat */
+
+div[data-testid="stChatMessage"] p,
+div[data-testid="stChatMessage"] li,
+div[data-testid="stChatMessage"] span,
+div[data-testid="stChatMessage"] strong,
+div[data-testid="stChatMessage"] em,
+div[data-testid="stChatMessage"] h1,
+div[data-testid="stChatMessage"] h2,
+div[data-testid="stChatMessage"] h3 {
+    color: #f3f4f6 !important;
+}
+
+/* Markdown links */
+
+div[data-testid="stChatMessage"] a {
+    color: #a5b4fc !important;
+}
+
+/* Code blocks */
+
+div[data-testid="stChatMessage"] pre {
+    background: #111827 !important;
+    border: 1px solid #34374e;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+div[data-testid="stChatMessage"] code {
+    color: #e2e8f0;
+}
+
+/* Chat input */
+
 div[data-testid="stChatInput"] {
+    background: #202235;
     border: 1px solid #55517f;
     border-radius: 16px;
-    background-color: #202235;
 }
 
 div[data-testid="stChatInput"] textarea {
-    color: white;
+    color: #ffffff !important;
+    font-size: 15px;
 }
 
+div[data-testid="stChatInput"] textarea::placeholder {
+    color: #a1a1aa !important;
+}
+
+/* Buttons */
+
 .stButton button {
-    border-radius: 12px;
+    background: #202235;
+    color: #e5e7eb;
     border: 1px solid #42445d;
+    border-radius: 13px;
+    min-height: 45px;
     transition: 0.2s;
 }
 
 .stButton button:hover {
     border-color: #a78bfa;
     color: #c4b5fd;
+    background: #292b42;
 }
+
+/* Dividers */
+
+hr {
+    border-color: #34374e;
+}
+
+/* Captions */
+
+.stCaption,
+div[data-testid="stCaptionContainer"] {
+    color: #9ca3af !important;
+}
+
+/* Hide Streamlit footer */
 
 footer {
     visibility: hidden;
+}
+
+
+/* ---------------- MOBILE RESPONSIVENESS ---------------- */
+
+@media screen and (max-width: 768px) {
+
+    /* Main container */
+
+    .block-container {
+        padding-top: 0.8rem !important;
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+        padding-bottom: 6rem !important;
+    }
+
+    /* Welcome section */
+
+    .hero {
+        padding: 35px 5px 22px 5px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+        line-height: 1.3;
+    }
+
+    .hero p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* Chat messages */
+
+    div[data-testid="stChatMessage"] {
+        padding: 12px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        gap: 0.5rem;
+    }
+
+    div[data-testid="stChatMessage"] p {
+        font-size: 14px !important;
+        line-height: 1.7 !important;
+    }
+
+    div[data-testid="stChatMessage"] li {
+        font-size: 14px !important;
+        line-height: 1.6 !important;
+    }
+
+    div[data-testid="stChatMessage"] h1 {
+        font-size: 23px !important;
+    }
+
+    div[data-testid="stChatMessage"] h2 {
+        font-size: 20px !important;
+    }
+
+    div[data-testid="stChatMessage"] h3 {
+        font-size: 17px !important;
+    }
+
+    /* Code blocks on mobile */
+
+    div[data-testid="stChatMessage"] pre {
+        max-width: 100%;
+        font-size: 12px;
+    }
+
+    /* Suggestion buttons */
+
+    div[data-testid="stHorizontalBlock"] {
+        gap: 8px;
+    }
+
+    .stButton button {
+        font-size: 13px;
+        min-height: 43px;
+        padding: 7px;
+    }
+
+    /* Chat input */
+
+    div[data-testid="stChatInput"] {
+        border-radius: 14px;
+    }
+
+    div[data-testid="stChatInput"] textarea {
+        font-size: 14px !important;
+    }
+
+    /* Sidebar */
+
+    section[data-testid="stSidebar"] {
+        min-width: 260px;
+    }
+
+}
+
+
+/* ---------------- SMALL MOBILE SCREENS ---------------- */
+
+@media screen and (max-width: 480px) {
+
+    .block-container {
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+    }
+
+    .hero {
+        padding-top: 25px;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+
+    .hero p {
+        font-size: 12px;
+    }
+
+    div[data-testid="stChatMessage"] {
+        padding: 10px;
+    }
+
+    div[data-testid="stChatMessage"] p,
+    div[data-testid="stChatMessage"] li {
+        font-size: 13.5px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap;
+    }
+
+    div[data-testid="stHorizontalBlock"] > div {
+        min-width: 100% !important;
+    }
+
 }
 
 </style>
@@ -132,8 +353,6 @@ footer {
 # ---------------- API KEY CONFIGURATION ----------------
 
 api_key = os.getenv("OPENROUTER_API_KEY")
-
-# Read API key from Streamlit Cloud Secrets if not found in .env
 
 if not api_key:
 
@@ -158,8 +377,6 @@ def get_model():
         timeout=60000
     )
 
-
-# Initialize model safely
 
 model = None
 
@@ -256,7 +473,6 @@ about your creator.
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-
 if "error_message" not in st.session_state:
     st.session_state.error_message = None
 
@@ -277,9 +493,7 @@ def clean_response(response):
             elif isinstance(block, dict):
 
                 if block.get("type") == "text":
-                    text_parts.append(
-                        block.get("text", "")
-                    )
+                    text_parts.append(block.get("text", ""))
 
         response = "\n".join(text_parts)
 
@@ -287,8 +501,6 @@ def clean_response(response):
         return ""
 
     response = str(response).strip()
-
-    # Remove unmatched bold markers
 
     if response.count("**") % 2 != 0:
 
@@ -298,8 +510,6 @@ def clean_response(response):
             response[:last_marker]
             + response[last_marker + 2:]
         )
-
-    # Remove unmatched inline italic markers
 
     if response.count("*") % 2 != 0:
 
@@ -311,8 +521,6 @@ def clean_response(response):
                 response[:last_marker]
                 + response[last_marker + 1:]
             )
-
-    # Remove an unmatched code fence at the end
 
     if response.count("```") % 2 != 0:
 
@@ -330,17 +538,13 @@ with st.sidebar:
     st.markdown("""
     <div class="brand">
         <h1>S.AI</h1>
-        <p>Created by Sachin Parmar</p>
-        <p>Minimal branding.</p>
+        <p>Your personal AI assistant.</p>
     </div>
     """, unsafe_allow_html=True)
 
     st.divider()
 
-    if st.button(
-        "＋  New Chat",
-        use_container_width=True
-    ):
+    if st.button("＋  New Chat", use_container_width=True):
 
         st.session_state.messages = []
         st.session_state.error_message = None
@@ -360,19 +564,34 @@ with st.sidebar:
 
     st.caption("Model: OpenRouter Free Router")
     st.caption("Created by Sachin Parmar")
-    st.caption("Version 1.2")
+    st.caption("Version 1.3")
 
 
 # ---------------- MAIN HEADER ----------------
 
-st.markdown("""
-<div class="hero">
-    <h1>How can I help you today, buddy?</h1>
-    <p>
-        Your ideas, questions and curiosity start here.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+if not st.session_state.messages:
+
+    st.markdown("""
+    <div class="hero">
+        <h1>How can I help you today?</h1>
+        <p>
+            Your ideas, questions and curiosity start here.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+else:
+
+    st.markdown("""
+    <div style="padding: 5px 0 15px 0;">
+        <span style="
+            font-size: 23px;
+            font-weight: 800;
+            color: #c4b5fd;
+            letter-spacing: 1px;
+        ">S.AI</span>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ---------------- API STATUS ----------------
@@ -469,8 +688,6 @@ if "prompt" in st.session_state:
 
 if user_input:
 
-    # Save user message
-
     st.session_state.messages.append(
         {
             "role": "user",
@@ -490,8 +707,6 @@ if user_input:
 
     else:
 
-        # Prepare conversation history
-
         chat_history = [system_message]
 
         for message in st.session_state.messages:
@@ -507,8 +722,6 @@ if user_input:
                 chat_history.append(
                     AIMessage(content=message["content"])
                 )
-
-        # Generate AI response
 
         with st.chat_message("assistant", avatar="🤖"):
 
@@ -575,9 +788,6 @@ if st.session_state.error_message:
             if last_message["role"] == "user":
 
                 st.session_state.prompt = last_message["content"]
-
-                # Remove the previous failed user message
-                # before submitting it again.
 
                 st.session_state.messages.pop()
 
